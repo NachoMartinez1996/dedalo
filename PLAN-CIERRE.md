@@ -34,3 +34,8 @@ Comprobaciones iniciales: 7 pruebas unitarias correctas; control estático PWA, 
 ## 1.1.2
 - [x] Mapa de vínculos filtrable por personaje, incluyendo fichas sin conexiones; listado de reparto completo.
 - [x] Importación opcional para ampliar la biblia de proyectos coincidentes, sin duplicarlos ni sobrescribir diálogos o fichas editadas.
+
+## 1.2.0
+- [x] Seis categorías de canon independientes de la calidad de una respuesta, estado sin clasificar, datos narrativos, fuente y personajes relacionados.
+- [x] Filtro por categoría, personaje y búsqueda; acceso desde cada ficha.
+- [x] Compatibilidad con archivos anteriores, exportación JSON y Markdown, copia y ampliación sin sobrescribir información editada.

@@ -3,7 +3,13 @@ import {validateConversations} from './dialogue.js';
 export const SCHEMA=1;
 export const uid=()=>crypto.randomUUID();
 export const kinds={linear:'Escena lineal',dialogue:'Diálogo',mission:'Misión / objetivo',environment:'Narrativa ambiental',system:'Evento / mecánica',ending:'Desenlace'};
-export const elements={location:'Lugar',faction:'Facción',object:'Objeto',lore:'Trasfondo',mechanic:'Mecánica narrativa',theme:'Tema',secret:'Secreto narrativo',relation:'Relación entre personajes',note:'Nota de autor'};
+export const elements={location:'Lugar',faction:'Facción',object:'Objeto',lore:'Trasfondo',mechanic:'Mecánica narrativa',theme:'Tema',secret:'Secreto narrativo',relation:'Relación entre personajes',note:'Nota de autor',fact:'Dato narrativo'};
+export const canonTypes={explicit:'Canon explícito',implicit:'Canon implícito',alternative:'Canon revelado en rutas alternativas',inference:'Inferencia',hypothesis:'Hipótesis',noncanon:'No canónico'};
+export const canonHelp={explicit:'Establecido en la obra.',implicit:'Confirmado por el autor, aunque no se explicite en la obra.',alternative:'Información verdadera revelada en acontecimientos o rutas no canónicos.',inference:'Deducción razonable a partir del material existente.',hypothesis:'Posibilidad todavía no confirmada por el autor.',noncanon:'Información que contradice el universo oficial.'};
+export const canonLabel=e=>canonTypes[e.canon]||'Sin clasificar';
+export function filterBibleElements(p,{canon='',subject='',query=''}={}){const q=query.trim().toLocaleLowerCase('es');return p.elements.filter(e=>(!canon||(canon==='unclassified'?!e.canon:e.canon===canon))&&(!subject||e.subjects?.includes(subject))&&(!q||[e.title,e.notes,e.source||'',canonLabel(e),...(e.subjects||[]).map(id=>p.characters.find(c=>c.id===id)?.title||'')].join(' ').toLocaleLowerCase('es').includes(q)))}
+export function elementMarkdown(e,p){return [e.title,canonLabel(e),e.source&&'Fuente: '+e.source,e.subjects?.length&&'Personajes: '+e.subjects.map(id=>p.characters.find(c=>c.id===id)?.title).join(', '),e.notes].filter(Boolean).join('\n')}
+export function removeCharacterReferences(p,id){for(const e of p.elements)if(e.subjects)e.subjects=e.subjects.filter(x=>x!==id)}
 export const ops={eq:'es igual a',ne:'es distinto de',gt:'es mayor que',gte:'es mayor o igual que',lt:'es menor que',lte:'es menor o igual que'};
 export const effects={set:'Asignar',add:'Sumar',toggle:'Invertir'};
 const isText=(v,n=15000)=>typeof v==='string'&&v.length<=n;
@@ -17,13 +23,13 @@ export function validate(a){ensure(a&&a.schema===SCHEMA,'Formato de Dédalo no r
 for(const x of p.acts)ensure(isText(x.title,160)&&x.title.trim()&&isText(x.notes),'Acto inválido.');
 for(const x of p.variables)ensure(isText(x.title,160)&&x.title.trim()&&typed(x.initial,x.type),'Variable inválida.');
 for(const x of p.characters)ensure(isText(x.title,160)&&x.title.trim()&&isText(x.role)&&isText(x.voice)&&isText(x.motivation)&&isText(x.relationships)&&isText(x.notes)&&(x.alive===''||p.variables.some(v=>v.id===x.alive&&v.type==='boolean')),'Personaje inválido.');
-for(const x of p.elements)ensure(isText(x.title,160)&&x.title.trim()&&Object.hasOwn(elements,x.kind)&&isText(x.notes),'Elemento de universo inválido.');
+for(const x of p.elements)ensure(isText(x.title,160)&&x.title.trim()&&Object.hasOwn(elements,x.kind)&&isText(x.notes)&&(x.canon===undefined||x.canon===''||typeof x.canon==='string'&&Object.hasOwn(canonTypes,x.canon))&&(x.source===undefined||isText(x.source,2000))&&(x.subjects===undefined||Array.isArray(x.subjects)&&x.subjects.every(id=>chars.has(id))&&new Set(x.subjects).size===x.subjects.length),'Elemento de universo inválido.');
 for(const s of p.scenes){ensure(isText(s.title,160)&&s.title.trim()&&Object.hasOwn(kinds,s.kind)&&(s.act===''||acts.has(s.act))&&isText(s.body)&&isText(s.direction)&&isText(s.objective)&&isText(s.trigger)&&Array.isArray(s.cast)&&s.cast.every(id=>chars.has(id))&&new Set(s.cast).size===s.cast.length,'Escena inválida.');checkRules(s.conditions,p.variables,'condition');checkRules(s.effects,p.variables,'effect');unique(s.choices,'Transiciones inválidas.');for(const c of s.choices){ensure(isText(c.label,240)&&c.label.trim()&&scenes.has(c.target),'Transición inválida o escena de destino ausente.');checkRules(c.conditions,p.variables,'condition');checkRules(c.effects,p.variables,'effect')}}}
 return a}
 export function freshProject(title){return {id:uid(),title,summary:'',world:'',acts:[],characters:[],elements:[],variables:[],scenes:[],conversations:[],start:''}}
 export function emptyArchive(){return {schema:SCHEMA,projects:[]}}
 export function mergeArchive(a,b){validate(a);validate(b);const out=structuredClone(a);for(const p of b.projects){const old=out.projects.find(x=>x.id===p.id);if(!old)out.projects.push(structuredClone(p));else if(JSON.stringify(old)!==JSON.stringify(p))out.projects.push({...structuredClone(p),id:uid(),title:(p.title.slice(0,145)+' (importado)')})}return validate(out)}
-export function copyBible(source,dest){const p=structuredClone(dest),vMap=new Map(),cMap=new Map();for(const v of source.variables){const id=uid();vMap.set(v.id,id);p.variables.push({...structuredClone(v),id})}for(const c of source.characters){const id=uid();cMap.set(c.id,id);p.characters.push({...structuredClone(c),id,alive:vMap.get(c.alive)||''})}if(source.links?.length){p.links??=[];for(const l of source.links)p.links.push({...l,id:uid(),from:cMap.get(l.from),to:cMap.get(l.to)})}for(const e of source.elements)p.elements.push({...structuredClone(e),id:uid()});if(!p.world)p.world=source.world;return p}
+export function copyBible(source,dest){const p=structuredClone(dest),vMap=new Map(),cMap=new Map();for(const v of source.variables){const id=uid();vMap.set(v.id,id);p.variables.push({...structuredClone(v),id})}for(const c of source.characters){const id=uid();cMap.set(c.id,id);p.characters.push({...structuredClone(c),id,alive:vMap.get(c.alive)||''})}if(source.links?.length){p.links??=[];for(const l of source.links)p.links.push({...l,id:uid(),from:cMap.get(l.from),to:cMap.get(l.to)})}for(const e of source.elements)p.elements.push({...structuredClone(e),id:uid(),...(e.subjects?{subjects:e.subjects.map(id=>cMap.get(id))}:{})});if(!p.world)p.world=source.world;return p}
 export const initialState=p=>Object.fromEntries(p.variables.map(v=>[v.id,v.initial]));
 export function matches(state,rules){return rules.every(({variable,op,value})=>{const x=state[variable];switch(op){case'eq':return x===value;case'ne':return x!==value;case'gt':return x>value;case'gte':return x>=value;case'lt':return x<value;case'lte':return x<=value;default:return false}})}
 export function apply(state,rules){const next={...state};for(const r of rules){if(r.op==='set')next[r.variable]=r.value;else if(r.op==='toggle')next[r.variable]=!next[r.variable];else if(r.op==='add'){const val=next[r.variable]+r.value;if(!Number.isFinite(val))throw Error('Una consecuencia produjo un número fuera de rango.');next[r.variable]=val}else throw Error('Consecuencia desconocida.')}return next}
@@ -58,7 +64,15 @@ export function extendBibleArchive(current,incoming){
    else for(const k of ['role','voice','motivation','relationships','notes'])if(!existing[k].trim())existing[k]=c[k];
    map.set(c.id,existing.id);
   }
-  for(const e of source.elements){if(!dest.elements.some(d=>d.id===e.id||d.title===e.title&&d.kind===e.kind))dest.elements.push(structuredClone(e))}
+  for(const e of source.elements){
+   const incoming={...structuredClone(e),...(e.subjects?{subjects:[...new Set(e.subjects.map(id=>map.get(id)).filter(Boolean))]}:{})};
+   const existing=dest.elements.find(d=>d.id===e.id)||dest.elements.find(d=>d.title===e.title&&d.kind===e.kind);
+   if(!existing)dest.elements.push(incoming);
+   else if(existing.title===e.title&&existing.notes===e.notes&&existing.kind===e.kind){
+    for(const k of ['canon','source'])if(!existing[k]&&incoming[k])existing[k]=incoming[k];
+    if(!existing.subjects?.length&&incoming.subjects?.length)existing.subjects=incoming.subjects;
+   }
+  }
   if(source.links?.length){dest.links??=[];for(const l of source.links){const from=map.get(l.from),to=map.get(l.to);if(!from||!to||from===to)continue;if(dest.links.some(x=>x.id===l.id||x.from===from&&x.to===to&&x.label===l.label&&x.secret===l.secret))continue;dest.links.push({...structuredClone(l),from,to})}}
  }
  return validate(result);
