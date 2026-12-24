@@ -44,3 +44,8 @@ Comprobaciones iniciales: 7 pruebas unitarias correctas; control estático PWA, 
 - [x] Secciones plegables, fichas compactas y paginación en listas extensas; búsqueda de personajes.
 - [x] Distribución de relaciones sin colisión de cajas, nombres multilínea y contenedor de desplazamiento.
 - [ ] Verificación visual en navegador real y dispositivos; las pruebas unitarias verifican geometría y paginación.
+
+## 1.2.2
+- [x] Simulación de conversaciones desde Simular, selector en proyectos mixtos, sin exigir escena inicial.
+- [x] Auditoría de paciencia, respuestas/silencio y desenlaces alcanzables; informe exportado y resultados por conversación.
+- [x] Pruebas de equivalencia con enumeración de rutas cortas, casos sin preguntas, orden aleatorio y proyectos mixtos.
