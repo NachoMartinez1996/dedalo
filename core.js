@@ -1,5 +1,5 @@
 import {validateLinks} from './relations.js';
-import {validateConversations} from './dialogue.js';
+import {validateConversations,auditConversations} from './dialogue.js';
 export const SCHEMA=1;
 export const uid=()=>crypto.randomUUID();
 export const kinds={linear:'Escena lineal',dialogue:'Diálogo',mission:'Misión / objetivo',environment:'Narrativa ambiental',system:'Evento / mecánica',ending:'Desenlace'};
@@ -86,3 +86,5 @@ export function extendBibleArchive(current,incoming){
  }
  return validate(result);
 }
+
+export function auditProject(p){return {scenes:p.scenes.length||!(p.conversations||[]).length?audit(p):null,conversations:(p.conversations||[]).length?auditConversations(p.conversations):null,characters:p.characters.length}}
