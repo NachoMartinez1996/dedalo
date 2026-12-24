@@ -5,12 +5,14 @@ const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onc
 function field(label,v,fn,{type='text',min,max,rows}={}){const l=el('label',label),n=el(rows?'textarea':'input');if(rows)n.rows=rows;else n.type=type;if(type==='checkbox')n.checked=v;else n.value=v??'';if(min!==undefined)n.min=min;if(max!==undefined)n.max=max;n.oninput=()=>fn(type==='checkbox'?n.checked:type==='number'?n.valueAsNumber:n.value);l.append(n);return l}
 function selection(label,values,value,fn){const l=el('label',label),s=el('select');for(const [v,t] of Object.entries(values)){const o=el('option',t);o.value=v;s.append(o)}s.value=value;s.onchange=()=>fn(s.value);l.append(s);return l}
 const $=id=>document.getElementById(id);
-let timer=null,deadline=0,simulation=null,active=null,backStack=[],draft=null,draftProject='',editToken=null;
-export function stopConversation(){clearInterval(timer);timer=null;simulation=null;active=null;backStack=[]}
+let timer=null,deadline=0,simulation=null,active=null,backStack=[],draft=null,draftProject='',editToken=null,playerTarget='conversation-player';
+export function stopConversation(){clearInterval(timer);timer=null;simulation=null;active=null;backStack=[];$(playerTarget)?.replaceChildren();if(playerTarget==='sim-conversation-player')$('sim-conversation-hint').hidden=false;playerTarget='conversation-player'}
+export function playConversation(c,target='conversation-player'){stopConversation();playerTarget=target;active=structuredClone(c);simulation=begin(active);renderPlayer()}
+export function activeConversation(target){return !!simulation&&playerTarget===target}
 export function pauseConversation(){clearInterval(timer);timer=null}
 export function renderConversations(p,change,confirmAction){
  const list=$('conversation-list');
- pageList(list,p.conversations||[],c=>{const actions=el('div',undefined,'actions');actions.append(button('Editar',()=>edit(c)),button('Simular',()=>{stopConversation();active=structuredClone(c);simulation=begin(active);renderPlayer()}),button('Eliminar',async()=>{if(await confirmAction('¿Eliminar esta conversación?')){stopConversation();change(p=>p.conversations=p.conversations.filter(x=>x.id!==c.id))}},'danger'));return collapseCard(c.title,c.speaker+' · '+c.questions.length+' preguntas · '+c.rules.initial+' puntos de paciencia',[c.intro&&el('p',c.intro),actions].filter(Boolean),p.id+':conversation:'+c.id)},p.id+':conversations',{empty:'Creá una conversación con preguntas, respuestas y réplicas, o importá un proyecto.'});
+ pageList(list,p.conversations||[],c=>{const actions=el('div',undefined,'actions');actions.append(button('Editar',()=>edit(c)),button('Simular',()=>playConversation(c)),button('Eliminar',async()=>{if(await confirmAction('¿Eliminar esta conversación?')){stopConversation();change(p=>p.conversations=p.conversations.filter(x=>x.id!==c.id))}},'danger'));return collapseCard(c.title,c.speaker+' · '+c.questions.length+' preguntas · '+c.rules.initial+' puntos de paciencia',[c.intro&&el('p',c.intro),actions].filter(Boolean),p.id+':conversation:'+c.id)},p.id+':conversations',{empty:'Creá una conversación con preguntas, respuestas y réplicas, o importá un proyecto.'});
  $('new-conversation').onclick=()=>edit(freshConversation());
  const dialog=$('conversation-dialog'),form=$('conversation-form'),editor=$('conversation-editor');
  const key='dedalo:conversation-draft:'+p.id;$('conversation-feedback').textContent='';
@@ -34,7 +36,7 @@ export function renderConversations(p,change,confirmAction){
  dialog.oncancel=()=>{storeDraft();$('recover-conversation').hidden=false;$('discard-conversation').hidden=false};
 }
 function renderPlayer(){
- pauseConversation();const stage=$('conversation-player');stage.replaceChildren();if(!simulation||!active)return;const c=active,s=simulation;
+ pauseConversation();const stage=$(playerTarget);stage.replaceChildren();if(!simulation||!active)return;const c=active,s=simulation;
  stage.append(el('h3',c.title),el('p','Paciencia: '+s.patience+' / '+c.rules.initial,'callout'));
  const transition=fn=>{backStack.push(structuredClone(simulation));simulation=fn();renderPlayer()};
  if(s.phase==='intro'){stage.append(el('p',c.intro),button('Comenzar',()=>transition(()=>advance(c,s)),'primary'))}
