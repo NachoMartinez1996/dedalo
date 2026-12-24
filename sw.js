@@ -1,8 +1,8 @@
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const PREFIX = 'dedalo:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
-const RELEASE_NOTES = {"type":"PWA_RELEASE_NOTES","version":"1.0.0","notes":"Primera versión: proyectos, guion, personajes y universo, variables, transiciones, simulador, auditoría y exportación local.","history":[["1.0.0","Primera versión: proyectos, guion, personajes y universo, variables, transiciones, simulador, auditoría y exportación local."]]};
-const ASSETS = ["./components/offline-readiness.js",'./components/latest.js','./index.html','./style.css','./manifest.json','./app.js','./core.js','./components/theme.js','./components/dialogs.js','./components/install.js','./components/share.js','./components/update.js','./components/contact.js','./icons/icon-192.png','./icons/icon-512.png','./share-qr.png'];
+const RELEASE_NOTES = {"type":"PWA_RELEASE_NOTES","version":"1.1.0","notes":"Editor de conversaciones, paciencia configurable, silencio, temporizador, orden aleatorio y simulador de diálogos.","history":[["1.0.0","Primera versión: proyectos, guion, personajes y universo, variables, transiciones, simulador, auditoría y exportación local."],["1.1.0","Editor de conversaciones, paciencia configurable, silencio, temporizador, orden aleatorio y simulador de diálogos."]]};
+const ASSETS = ["./components/offline-readiness.js",'./components/latest.js','./index.html','./style.css','./manifest.json','./app.js','./core.js','./dialogue.js','./dialogue-ui.js','./relations.js','./components/theme.js','./components/dialogs.js','./components/install.js','./components/share.js','./components/update.js','./components/contact.js','./icons/icon-192.png','./icons/icon-512.png','./share-qr.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'}))))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage(RELEASE_NOTES);if(event.data?.type==='SKIP_WAITING')event.waitUntil(self.skipWaiting())});

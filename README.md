@@ -17,3 +17,7 @@ Guardado local por dispositivo (localStorage); borrador automático por proyecto
 
 ## Desarrollo
 Servir mediante HTTP local (`python -m http.server 8000`) o GitHub Pages. `npm test`, `python tools/check_pwa.py .`. Ver PLAN-CIERRE.md.
+
+## Conversaciones (1.1.0)
+La pestaña Conversaciones permite editar preguntas, opciones con réplicas, clasificación canónica/regular/mala/personalizada, reacción al silencio y tres desenlaces. Cada conversación tiene paciencia inicial, costes editables, umbral canónico (los valores positivos inferiores llevan al regular; cero termina la conversación), orden aleatorio y temporizador opcional. Las simulaciones son independientes del grafo de escenas: no ejecutan la tetera ni otras mecánicas simultáneas. Retroceder reinicia el temporizador de la pregunta. Se guardan borradores locales. Exportación de conversaciones a Markdown y archivo completo JSON.
+La biblia incorpora vínculos de personajes con mapa y listado, y elementos de tipo secreto, relación o nota de autor. No se publican los guiones privados del autor.
