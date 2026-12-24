@@ -16,3 +16,6 @@
 #relation-map svg rect{fill:var(--surface, var(--panel, #778b9730))}
 #relation-map input[type=checkbox]{width:auto}
 #relation-map .state-row{gap:.5rem;overflow-wrap:anywhere}
+
+#relation-map .relation-scroll{overflow-x:auto;max-width:100%}
+#relation-map .relation-scroll svg{min-width:520px;max-height:none;max-width:100%;}

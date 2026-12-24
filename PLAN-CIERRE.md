@@ -30,3 +30,7 @@ Comprobaciones iniciales: 7 pruebas unitarias correctas; control estático PWA, 
 
 ## 1.1.1
 - [x] Resumen de importación con recuento independiente de proyectos, escenas y conversaciones, compatible con archivos anteriores.
+
+## 1.1.2
+- [x] Mapa de vínculos filtrable por personaje, incluyendo fichas sin conexiones; listado de reparto completo.
+- [x] Importación opcional para ampliar la biblia de proyectos coincidentes, sin duplicarlos ni sobrescribir diálogos o fichas editadas.

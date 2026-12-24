@@ -43,3 +43,23 @@ export function demo(){const p=freshProject('El archivo de la niebla');p.summary
 
 // Also supports existing archives predating the conversation editor.
 export function importSummary(archive){const projects=archive.projects.length,scenes=archive.projects.reduce((n,p)=>n+p.scenes.length,0),conversations=archive.projects.reduce((n,p)=>n+(p.conversations??[]).length,0);return `${projects} ${projects===1?'proyecto':'proyectos'} · ${scenes} ${scenes===1?'escena':'escenas'} · ${conversations} ${conversations===1?'conversación':'conversaciones'}`;}
+
+/** Extend only the narrative bible of projects with matching IDs without replacing existing edits. */
+export function extendBibleArchive(current,incoming){
+ validate(current);validate(incoming);const result=structuredClone(current);
+ if(!incoming.projects.length||incoming.projects.some(p=>!result.projects.some(x=>x.id===p.id)))throw Error('La ampliación requiere proyectos existentes con los mismos identificadores.');
+ for(const source of incoming.projects){
+  const dest=result.projects.find(x=>x.id===source.id),map=new Map();
+  for(const c of source.characters){
+   // Match existing IDs first; a unique exact name is safe for manually added characters.
+   const named=dest.characters.filter(d=>d.title.trim().toLocaleLowerCase('es')===c.title.trim().toLocaleLowerCase('es'));
+   let existing=dest.characters.find(d=>d.id===c.id)||(named.length===1?named[0]:null);
+   if(!existing){existing=structuredClone(c);if(!dest.variables.some(v=>v.id===existing.alive&&v.type==='boolean'))existing.alive='';dest.characters.push(existing)}
+   else for(const k of ['role','voice','motivation','relationships','notes'])if(!existing[k].trim())existing[k]=c[k];
+   map.set(c.id,existing.id);
+  }
+  for(const e of source.elements){if(!dest.elements.some(d=>d.id===e.id||d.title===e.title&&d.kind===e.kind))dest.elements.push(structuredClone(e))}
+  if(source.links?.length){dest.links??=[];for(const l of source.links){const from=map.get(l.from),to=map.get(l.to);if(!from||!to||from===to)continue;if(dest.links.some(x=>x.id===l.id||x.from===from&&x.to===to&&x.label===l.label&&x.secret===l.secret))continue;dest.links.push({...structuredClone(l),from,to})}}
+ }
+ return validate(result);
+}
