@@ -9,6 +9,15 @@ export const canonHelp={explicit:'Establecido en la obra.',implicit:'Confirmado 
 export const canonLabel=e=>canonTypes[e.canon]||'Sin clasificar';
 export function filterBibleElements(p,{canon='',subject='',query=''}={}){const q=query.trim().toLocaleLowerCase('es');return p.elements.filter(e=>(!canon||(canon==='unclassified'?!e.canon:e.canon===canon))&&(!subject||e.subjects?.includes(subject))&&(!q||[e.title,e.notes,e.source||'',canonLabel(e),...(e.subjects||[]).map(id=>p.characters.find(c=>c.id===id)?.title||'')].join(' ').toLocaleLowerCase('es').includes(q)))}
 export function elementMarkdown(e,p){return [e.title,canonLabel(e),e.source&&'Fuente: '+e.source,e.subjects?.length&&'Personajes: '+e.subjects.map(id=>p.characters.find(c=>c.id===id)?.title).join(', '),e.notes].filter(Boolean).join('\n')}
+// Preserve IDs and links while synchronizing exact labels in relationship summaries.
+export function renameCharacterReferences(p,previous,next){
+ if(!previous||previous===next)return;
+ for(const c of p.characters)c.relationships=c.relationships.split(';').map(part=>part.split('→').map(piece=>{
+  const value=piece.trim(),suffix=value.endsWith(' (secreto)')?' (secreto)':'';
+  if(value!==previous+suffix)return piece;
+  return piece.replace(previous,next);
+ }).join('→')).join(';');
+}
 export function removeCharacterReferences(p,id){for(const e of p.elements)if(e.subjects)e.subjects=e.subjects.filter(x=>x!==id)}
 export const ops={eq:'es igual a',ne:'es distinto de',gt:'es mayor que',gte:'es mayor o igual que',lt:'es menor que',lte:'es menor o igual que'};
 export const effects={set:'Asignar',add:'Sumar',toggle:'Invertir'};
