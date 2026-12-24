@@ -37,3 +37,52 @@ export function respond(c,s,id){
  return {...s,patience,phase:'reply',reply,log:[...s.log,{question:q.text,answer:a?.text??'Sin respuesta',quality:a?.quality??'silence',cost,patience,reply}]};
 }
 export function conversationMarkdown(c){return ['## '+c.title,'Interlocutor: '+c.speaker,c.intro,'Reglas: '+JSON.stringify(c.rules),c.notes,...c.questions.flatMap((q,i)=>['### '+(i+1)+'. '+q.text,...q.answers.map(a=>'- '+QUALITIES[a.quality]+' (−'+answerCost(c.rules,a)+'): '+a.text+'\n  Réplica: '+a.reply),'Silencio: '+q.silence,q.notes]),'### Desenlaces',...['canonical','regular','bad'].map(k=>QUALITIES[k]+': '+c.endings[k])].join('\n\n')}
+
+// Logical reachability of patience outcomes. A positive final score implies that
+// every prefix was positive, since costs are nonnegative. Thus a shuffled
+// conversation has the same possible endings for every question permutation;
+// a question can be first in some permutation. No factorial enumeration needed.
+export function auditConversations(list,{budget=300000}={}){
+ const report={conversations:list.length,questions:0,answers:0,endings:0,possibleEndings:0,analysed:0,truncated:false,details:[],issues:[]};
+ let work=0;
+ for(const c of list){
+  const r=c.rules,issues=[],possible=new Set(),known=new Set(),total=c.questions.length;
+  const issue=(type,text)=>{const entry={type,text:c.title+' · '+text};issues.push(entry);report.issues.push(entry)};
+  report.questions+=total;report.answers+=c.questions.reduce((n,q)=>n+q.answers.length,0);report.endings+=3;
+  let mask=1n<<BigInt(r.initial),complete=true,reachableQuestions=0;
+  if(!total)issue('warning','No tiene preguntas: el desenlace se alcanza inmediatamente.');
+  for(let i=0;i<total;i++){
+   const q=c.questions[i],reachable=r.shuffleQuestions||mask!==0n;
+   if(reachable){
+    reachableQuestions++;
+    if(!q.silence.trim())issue('warning','Pregunta '+(i+1)+': falta la réplica al silencio.');
+    for(let j=0;j<q.answers.length;j++)if(!q.answers[j].reply.trim())issue('warning','Pregunta '+(i+1)+', respuesta '+(j+1)+': falta la réplica.');
+   }else issue('warning','Pregunta '+(i+1)+' inalcanzable en el orden fijo: ninguna ruta conserva paciencia.');
+   const costs=[...new Set([...q.answers.map(a=>answerCost(r,a)),r.silenceCost])];
+   work+=costs.length;
+   if(work>budget){complete=false;report.truncated=true;break}
+   let next=0n;
+   for(const cost of costs){
+    if(cost>=r.initial){if(mask)possible.add('bad')}
+    else if(mask&((1n<<BigInt(cost+1))-1n))possible.add('bad');
+    next|=(mask>>BigInt(cost))&~1n;
+   }
+   mask=next;
+  }
+  if(complete){
+   const positiveBelow=(1n<<BigInt(r.threshold))-1n;
+   if(mask&positiveBelow)possible.add('regular');
+   if(mask&~positiveBelow)possible.add('canonical');
+   for(const k of ['canonical','regular','bad']){
+    if(possible.has(k)){known.add(k);if(!c.endings[k].trim())issue('warning','Desenlace '+QUALITIES[k].toLowerCase()+' alcanzable, pero sin texto.')}
+    else issue('info','Desenlace '+QUALITIES[k].toLowerCase()+' inalcanzable con las reglas actuales.');
+   }
+   report.analysed++;report.possibleEndings+=known.size;
+  }else issue('info','Análisis parcial: se alcanzó el límite de cálculo. No se determinó la alcanzabilidad de todos sus desenlaces.');
+  report.details.push({id:c.id,title:c.title,questions:total,reachableQuestions:complete?reachableQuestions:null,answers:c.questions.reduce((n,q)=>n+q.answers.length,0),possible:[...known],complete,issues});
+ }
+ return report;
+}
+export function conversationAuditMarkdown(report){
+ return ['## Coherencia de conversaciones','Conversaciones: '+report.conversations+' · Analizadas: '+report.analysed,'Preguntas: '+report.questions+' · Respuestas: '+report.answers,'Desenlaces alcanzables: '+report.possibleEndings+' de '+report.endings+(report.truncated?' (análisis parcial)':''),'Silencio cuenta como una alternativa adicional por pregunta. El análisis comprueba paciencia y rutas; no decide el canon ni ejecuta mecánicas del juego.',...report.details.flatMap(d=>['### '+d.title,'Preguntas: '+d.questions+' · Alcanzables: '+(d.reachableQuestions??'Sin determinar')+' · Respuestas: '+d.answers,'Desenlaces: '+(d.complete?d.possible.map(k=>QUALITIES[k]).join(', ')||'Ninguno':'Sin determinar'),...d.issues.map(i=>'- '+i.type+': '+i.text)])].join('\n');
+}
