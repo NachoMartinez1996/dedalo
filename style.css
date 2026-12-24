@@ -69,3 +69,11 @@
  .list-pagination button{font-size:.82rem;min-width:0}
  #relation-map .relation-scroll{max-height:55dvh}
 }
+
+.sim-picker{align-items:end;margin:.6rem 0}
+#sim-conversation-player:empty{display:none}
+#sim-conversation-player p{white-space:pre-wrap;overflow-wrap:anywhere}
+#sim-conversation-player button{white-space:normal;text-align:left}
+#sim-conversation-player .actions{flex-wrap:wrap}
+#sim-mode-label{max-width:25rem;margin:.5rem 0}
+#sim-mode{width:100%}
