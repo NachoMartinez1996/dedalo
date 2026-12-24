@@ -19,3 +19,17 @@
 
 #relation-map .relation-scroll{overflow-x:auto;max-width:100%}
 #relation-map .relation-scroll svg{min-width:520px;max-height:none;max-width:100%;}
+
+.bible-filters{margin:.5rem 0;align-items:end}
+.bible-filters label{min-width:0}
+.bible-filters select{max-width:100%}
+.canon-guide{margin:.5rem 0 1rem}
+.canon-guide li{margin:.3rem 0}
+.canon-tag{white-space:normal;overflow-wrap:anywhere;max-width:100%;border:1px solid var(--line)}
+.canon-tag.canon-explicit,.canon-tag.canon-implicit,.canon-tag.canon-alternative{border-color:var(--accent)}
+.canon-tag.canon-inference,.canon-tag.canon-hypothesis{border-style:dashed}
+.canon-tag.canon-noncanon{border-style:double}
+#element-subjects{max-height:14rem;overflow-y:auto;padding:.25rem}
+#element-subjects label{display:flex;align-items:center;gap:.5rem;overflow-wrap:anywhere}
+#element-subjects input{width:auto;flex:none;min-height:unset}
+#bible-elements-heading{scroll-margin-top:1rem}
