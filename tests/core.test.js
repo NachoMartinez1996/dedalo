@@ -10,3 +10,31 @@ test('tipos y consecuencias',()=>{assert.throws(()=>valueFor('number',''));asser
 test('resumen de importación distingue proyectos, escenas y conversaciones',()=>{assert.equal(importSummary({projects:[{scenes:[],conversations:Array(6)},{scenes:[],conversations:Array(6)}]}),'2 proyectos · 0 escenas · 12 conversaciones');assert.equal(importSummary({projects:[{scenes:[{}]}]}),'1 proyecto · 1 escena · 0 conversaciones');assert.equal(importSummary({projects:[{scenes:[],conversations:[{}]}]}),'1 proyecto · 0 escenas · 1 conversación');assert.equal(importSummary({projects:[]}),'0 proyectos · 0 escenas · 0 conversaciones')});
 
 test('ampliar biblia conserva guion y fichas editadas, agrega vínculos y es idempotente',()=>{const p=demo();p.characters[0].notes='Nota propia';const i=structuredClone(p);i.characters[0].notes='Nota nueva';i.characters[0].relationships='Amistad';i.characters.push({...i.characters[0],id:'sec',title:'Secundario',alive:''});i.links=[{id:'link',from:i.characters[0].id,to:'sec',label:'Amigos',secret:false}];i.scenes=[];i.start='';const archive={schema:1,projects:[p]},incoming={schema:1,projects:[i]};const result=extendBibleArchive(archive,incoming);assert.deepEqual(result.projects[0].scenes,p.scenes);assert.equal(result.projects[0].characters[0].notes,'Nota propia');assert.equal(result.projects[0].characters.length,2);assert.equal(result.projects[0].links.length,1);assert.deepEqual(extendBibleArchive(result,incoming),result);assert.throws(()=>extendBibleArchive({schema:1,projects:[]},incoming))});
+
+test('categorías narrativas independientes, archivos anteriores y filtros',async()=>{
+ const {canonTypes,canonLabel,filterBibleElements,elementMarkdown}=await import('../core.js');
+ const p=demo();const a={schema:1,projects:[p]};validate(a);
+ assert.equal(canonLabel(p.elements[0]),'Sin clasificar');
+ for(const [canon,label] of Object.entries(canonTypes)){
+  p.elements.push({id:canon,title:'Dato '+label,kind:'fact',notes:'Fuente de ejemplo',canon,source:'Capítulo 2',subjects:['ada']});
+ }
+ validate(a);assert.equal(filterBibleElements(p,{canon:'unclassified'}).length,2);
+ assert.equal(filterBibleElements(p,{canon:'alternative',subject:'ada',query:'CAPÍTULO'}).length,1);
+ assert.equal(filterBibleElements(p,{subject:'ada'}).length,6);
+ assert.match(elementMarkdown(p.elements.at(-1),p),/No canónico\nFuente: Capítulo 2\nPersonajes: Ada/);
+ assert.deepEqual(validate(JSON.parse(JSON.stringify(a))),a);
+ for(const changes of [{canon:'inventado'},{canon:['explicit']},{source:42},{subjects:['no-existe']},{subjects:['ada','ada']}]){
+  const bad=structuredClone(a);Object.assign(bad.projects[0].elements.at(-1),changes);assert.throws(()=>validate(bad))
+ }
+});
+test('datos clasificados conservan asociaciones en copia, ampliación y eliminación',async()=>{
+ const {removeCharacterReferences}=await import('../core.js');
+ const p=demo();const e={id:'fact',title:'Dato',kind:'fact',notes:'Texto',canon:'alternative',source:'Ruta B',subjects:['ada']};p.elements.push(e);
+ const out=copyBible(p,freshProject('Copia'));validate({schema:1,projects:[out]});const copied=out.elements.find(e=>e.title==='Dato');assert.equal(copied.canon,'alternative');assert.equal(copied.source,'Ruta B');assert.deepEqual(copied.subjects,[out.characters[0].id]);
+ const dest=structuredClone(p);dest.characters[0].id='ada-otra';for(const s of dest.scenes)s.cast=s.cast.map(()=> 'ada-otra');dest.elements=dest.elements.filter(e=>e.id!=='fact');const current={schema:1,projects:[dest]},incoming={schema:1,projects:[p]};const merged=extendBibleArchive(current,incoming);
+ const f=merged.projects[0].elements.find(e=>e.id==='fact');assert.deepEqual(f.subjects,['ada-otra']);assert.deepEqual(extendBibleArchive(merged,incoming),merged);
+ f.notes='Nota propia';f.canon='hypothesis';assert.deepEqual(extendBibleArchive(merged,incoming),merged);
+ const q=merged.projects[0];removeCharacterReferences(q,'ada-otra');assert.deepEqual(f.subjects,[]);
+ const matching=structuredClone(p);delete matching.elements.at(-1).canon;delete matching.elements.at(-1).source;delete matching.elements.at(-1).subjects;
+ const upgraded=extendBibleArchive({schema:1,projects:[matching]},incoming);assert.deepEqual(upgraded.projects[0].elements.at(-1),e)
+});
