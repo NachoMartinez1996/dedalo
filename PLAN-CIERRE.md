@@ -39,3 +39,8 @@ Comprobaciones iniciales: 7 pruebas unitarias correctas; control estático PWA, 
 - [x] Seis categorías de canon independientes de la calidad de una respuesta, estado sin clasificar, datos narrativos, fuente y personajes relacionados.
 - [x] Filtro por categoría, personaje y búsqueda; acceso desde cada ficha.
 - [x] Compatibilidad con archivos anteriores, exportación JSON y Markdown, copia y ampliación sin sobrescribir información editada.
+
+## 1.2.1
+- [x] Secciones plegables, fichas compactas y paginación en listas extensas; búsqueda de personajes.
+- [x] Distribución de relaciones sin colisión de cajas, nombres multilínea y contenedor de desplazamiento.
+- [ ] Verificación visual en navegador real y dispositivos; las pruebas unitarias verifican geometría y paginación.
