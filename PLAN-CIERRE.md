@@ -27,3 +27,6 @@ Comprobaciones iniciales: 7 pruebas unitarias correctas; control estático PWA, 
 - [x] Validación de dos guiones reales mediante archivos JSON privados (no forman parte del repositorio).
 - [ ] Integrar conversaciones en el grafo general de escenas, motor de mecánicas simultáneas, seguimiento de pistas con referencias a escenas, exportación específica para Construct y edición de vínculos existentes.
 - [ ] Verificar el flujo de edición en Android y navegador real.
+
+## 1.1.1
+- [x] Resumen de importación con recuento independiente de proyectos, escenas y conversaciones, compatible con archivos anteriores.
