@@ -1,1 +1,19 @@
-# dedalo
+# Dédalo · Estudio de narrativa interactiva
+
+PWA en español para construir proyectos narrativos de videojuegos y otros medios. Autor: Ignacio Martinez. No requiere cuenta, servidor o API de IA. Incluye una demostración original editable, El archivo de la niebla.
+
+## Flujo de trabajo
+1. Creá un proyecto y completá su premisa y mundo.
+2. Definí actos, personajes, lugares, objetos, facciones, trasfondo y mecánicas.
+3. Creá escenas lineales, ambientales, diálogos, misiones, eventos o desenlaces. Elegí la escena inicial. Una transición representa avance lineal; varias permiten alternativas. Los objetivos y disparadores son notas de diseño, no un motor de tiempo real.
+4. Opcionalmente definí variables booleanas, numéricas o de texto. Las condiciones son conjunciones (AND), se evalúan antes de entrar en una escena y antes de elegir una transición. Las consecuencias se aplican en el orden definido: primero las de la transición y después las de entrada en el destino. Podés asignar, sumar o invertir un booleano.
+5. Simulá recorridos y retrocedé sin modificar el guion. Analizá la coherencia: conectividad estructural, estados (hasta 2500), transiciones no alcanzadas, desenlaces, callejones y aparición de personajes marcados como no vivos (si se asocia una variable booleana).
+6. Exportá un proyecto o todo el archivo JSON; importá combinando o reemplazando con copia previa. Exportá un informe Markdown que incluye guion, condiciones y consecuencias. Copiá la biblia narrativa de otro proyecto sin vinculación automática.
+
+Los recorridos no comprobados en un análisis truncado no se consideran imposibles. La auditoría no entiende semánticamente el guion; las alertas son indicios, no veredictos.
+
+## Datos y privacidad
+Guardado local por dispositivo (localStorage); borrador automático por proyecto para una escena. Exportá copias regularmente. Firebase y colaboración simultánea todavía no se implementan. No hay datos de contacto privados publicados. GitHub Issues requiere cuenta y conexión; copiar mensajes no requiere cuenta. Los enlaces externos necesitan conexión.
+
+## Desarrollo
+Servir mediante HTTP local (`python -m http.server 8000`) o GitHub Pages. `npm test`, `python tools/check_pwa.py .`. Ver PLAN-CIERRE.md.

@@ -1,0 +1,14 @@
+const VERSION = "1.0.0";
+const PREFIX = 'dedalo:' + self.registration.scope + ':';
+const CACHE = PREFIX + VERSION;
+const RELEASE_NOTES = {"type":"PWA_RELEASE_NOTES","version":"1.0.0","notes":"Primera versión: proyectos, guion, personajes y universo, variables, transiciones, simulador, auditoría y exportación local.","history":[["1.0.0","Primera versión: proyectos, guion, personajes y universo, variables, transiciones, simulador, auditoría y exportación local."]]};
+const ASSETS = ["./components/offline-readiness.js",'./components/latest.js','./index.html','./style.css','./manifest.json','./app.js','./core.js','./components/theme.js','./components/dialogs.js','./components/install.js','./components/share.js','./components/update.js','./components/contact.js','./icons/icon-192.png','./icons/icon-512.png','./share-qr.png'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'}))))));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
+self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage(RELEASE_NOTES);if(event.data?.type==='SKIP_WAITING')event.waitUntil(self.skipWaiting())});
+const urls=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
+self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url);if(u.pathname===new URL('pwa-release.json',self.registration.scope).pathname)return;if(r.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(self.registration.scope))return;if(r.mode==='navigate'&&(u.pathname===new URL(self.registration.scope).pathname||u.pathname===new URL('index.html',self.registration.scope).pathname)){event.respondWith(caches.open(CACHE).then(c=>c.match(new URL('index.html',self.registration.scope))).then(v=>v||fetch(r)));return}if(urls.has(u.href))event.respondWith(caches.open(CACHE).then(c=>c.match(r)).then(v=>v||fetch(r)))});
+
+// Protocolo de comprobación de la caché de esta versión.
+self.addEventListener('message',event=>{if(event.data?.type!=='PWA_OFFLINE_CHECK'||!event.ports[0])return;
+event.waitUntil((async()=>{const port=event.ports[0];try{const missing=[];const cache=await caches.open(CACHE);for(const path of ASSETS){const u=new URL(path,self.registration.scope);const response=await cache.match(u.href);if(!response||!response.ok)missing.push(u.origin===self.location.origin?decodeURIComponent(u.pathname.slice(new URL(self.registration.scope).pathname.length))+u.search:u.href);}port.postMessage({version:VERSION,missing});}catch{port.postMessage({version:VERSION,error:true});}})());});

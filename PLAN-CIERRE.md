@@ -1,0 +1,21 @@
+# Plan de cierre — Dédalo
+
+## 1.0.0
+- [x] Proyectos múltiples, actos, escenas lineales, diálogo, misiones, narrativa ambiental, eventos de sistema y desenlaces.
+- [x] Biblia narrativa de personajes, relaciones, voz, motivación, elementos del mundo y mecánicas; copia entre proyectos.
+- [x] Variables, reglas de entrada, condiciones y consecuencias por transición, simulación y retroceso.
+- [x] Análisis estructural y de estados alcanzables, desenlaces, bloqueos y aparición de personajes marcados como no vivos.
+- [x] Guardado local, borrador de escena, JSON con validación previa y combinación, informe Markdown.
+- [x] Componentes PWA-Standards: tema, instalación, compartir QR, contacto, actualización y preparación sin conexión, descripción de manifiesto y versión.
+- [ ] Integración de Firebase opcional, reglas por usuario y sincronización. No habilitar facturación.
+- [ ] Biblia compartida mediante referencias vivas y colaboración (actualmente copia independiente).
+- [ ] Gráfico interactivo de nodos y conexiones, edición visual de orden, formato de diálogo y exportación de guion configurable.
+- [ ] Condiciones agrupadas OR/AND, disparadores independientes de escenas, mayor expresividad de mecánicas y narrativa emergente.
+- [ ] Auditorías semánticas manuales, rutas testigo, análisis de estados más detallado.
+- [ ] Validar con un proyecto real del usuario (Atención Hirviendo) y antes de Global Game Jam Rosario; no se incluyó su guion sin los archivos de origen.
+- [ ] Validación funcional de navegador y Android/iOS, reapertura offline, actualización entre versiones y accesibilidad.
+- [ ] Autorizar canales directos de contacto si corresponde.
+
+Decisiones: local-first, sin API de IA, estados explícitos mediante variables; la simulación recorre escenas y transiciones, no ejecuta un juego completo. Los actos pueden reordenarse; los objetivos y disparadores son notas de diseño. El análisis explora hasta 2500 estados y no prueba imposibilidad si alcanza el límite. Un personaje no vivo no implica necesariamente un error (puede ser un recuerdo).
+
+Comprobaciones iniciales: 7 pruebas unitarias correctas; control estático PWA, sintaxis JS y verificación de IDs HTML correctos. El navegador local de pruebas no está disponible. Pendiente validar el flujo funcional en navegador y en dispositivos reales.
