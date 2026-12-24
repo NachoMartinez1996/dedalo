@@ -38,3 +38,24 @@ test('datos clasificados conservan asociaciones en copia, ampliación y eliminac
  const matching=structuredClone(p);delete matching.elements.at(-1).canon;delete matching.elements.at(-1).source;delete matching.elements.at(-1).subjects;
  const upgraded=extendBibleArchive({schema:1,projects:[matching]},incoming);assert.deepEqual(upgraded.projects[0].elements.at(-1),e)
 });
+
+test('mapa: nodos contenidos y sin superposición para repartos y focos numerosos',async()=>{
+ const {relationLayout,RELATION_BOX,wrapRelationTitle}=await import('../relations.js');
+ const {width:bw,height:bh}=RELATION_BOX;
+ for(const n of [1,2,3,6,11,25,38,101])for(const focus of ['', '0']){
+  const ids=Array.from({length:n},(_,i)=>String(i));const {width,height,positions}=relationLayout(ids,focus);assert.equal(positions.size,n);
+  const pos=[...positions.values()];for(let i=0;i<pos.length;i++){const [x,y]=pos[i];assert.ok(x-bw/2>=0&&x+bw/2<=width&&y-bh/2>=0&&y+bh/2<=height);for(let j=i+1;j<pos.length;j++)assert.ok(Math.abs(x-pos[j][0])>=bw||Math.abs(y-pos[j][1])>=bh,'solapamiento')}
+ }
+ const lines=wrapRelationTitle('Duque Carlos de los Santos y Venerables Capibaras');assert.equal(lines.join(' '),'Duque Carlos de los Santos y Venerables Capibaras');assert.ok(lines.length<=3);assert.ok(wrapRelationTitle('x'.repeat(160)).at(-1).endsWith('…'))
+});
+test('paginación: 66 registros sin pérdidas ni duplicados, filtros y página fuera de rango',async()=>{
+ const {pageSlice}=await import('../components/lists.js');const all=Array.from({length:66},(_,i)=>i);const slices=Array.from({length:6},(_,i)=>pageSlice(all,i));assert.deepEqual(slices.flatMap(p=>p.items),all);assert.equal(slices.at(-1).end,66);assert.equal(pageSlice([1,2],5).index,0);assert.deepEqual(pageSlice([],0),{total:1,index:0,items:[],start:0,end:0});
+});
+
+test('renombrar ficha mantiene identidad y sincroniza etiquetas exactas sin cambiar diálogos',async()=>{
+ const {renameCharacterReferences}=await import('../core.js');
+ const p=demo();p.characters[0].relationships='Amistad → Ada; Ada → Vecino (secreto); Amistad → Adalberto; Ana → Ada (secreto)';
+ const scene=JSON.stringify(p.scenes);p.characters[0].title='Ada nueva';renameCharacterReferences(p,'Ada','Ada nueva');
+ assert.equal(p.characters[0].relationships,'Amistad → Ada nueva; Ada nueva → Vecino (secreto); Amistad → Adalberto; Ana → Ada nueva (secreto)');
+ assert.equal(JSON.stringify(p.scenes),scene);assert.equal(p.characters[0].id,'ada');
+});
