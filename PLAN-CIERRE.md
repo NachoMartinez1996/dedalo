@@ -19,3 +19,11 @@
 Decisiones: local-first, sin API de IA, estados explícitos mediante variables; la simulación recorre escenas y transiciones, no ejecuta un juego completo. Los actos pueden reordenarse; los objetivos y disparadores son notas de diseño. El análisis explora hasta 2500 estados y no prueba imposibilidad si alcanza el límite. Un personaje no vivo no implica necesariamente un error (puede ser un recuerdo).
 
 Comprobaciones iniciales: 7 pruebas unitarias correctas; control estático PWA, sintaxis JS y verificación de IDs HTML correctos. El navegador local de pruebas no está disponible. Pendiente validar el flujo funcional en navegador y en dispositivos reales.
+
+## 1.1.0
+- [x] Editor especializado de conversaciones, réplicas, silencio y desenlaces; calidad canónica, regular, mala y personalizada.
+- [x] Paciencia configurable, orden aleatorio independiente de preguntas y respuestas, temporizador opcional, simulación con retroceso y exportación Markdown.
+- [x] Vínculos de personajes y mapa para repartos pequeños; tipos Secreto narrativo y Nota de autor.
+- [x] Validación de dos guiones reales mediante archivos JSON privados (no forman parte del repositorio).
+- [ ] Integrar conversaciones en el grafo general de escenas, motor de mecánicas simultáneas, seguimiento de pistas con referencias a escenas, exportación específica para Construct y edición de vínculos existentes.
+- [ ] Verificar el flujo de edición en Android y navegador real.
