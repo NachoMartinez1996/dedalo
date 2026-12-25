@@ -36,3 +36,6 @@ En **Biblia narrativa → Mapa de relaciones**, elegí un vínculo tipificado (p
 
 ## Cabos sueltos narrativos (1.4.0)
 La pestaña Cabos sueltos permite anotar acontecimientos planteados, tipos, estado (pendiente, deliberadamente abierto o resuelto), desenlace o decisión, fuente, personajes y escenas asociadas. El informe de coherencia contabiliza y lista hilos pendientes; el informe Markdown incluye todos los registros. El seguimiento es editorial, no interpreta automáticamente la semántica de los diálogos; no supone que un final intencionalmente abierto sea un error. Se conserva en JSON y almacenamiento local con compatibilidad retroactiva para archivos sin `threads`.
+
+### Búsqueda de pistas
+El botón «Buscar posibles cabos en el guion» examina texto de escenas y conversaciones mediante expresiones regulares para localizar menciones a enfermedades, torneos, promesas, viajes, conflictos y misterios. Los hallazgos son sugerencias revisables, no inferencias semánticas ni canon: pueden proceder de respuestas alternativas, quedar resueltos en otra escena o ser falsos positivos. El autor decide si registra cada pista.
