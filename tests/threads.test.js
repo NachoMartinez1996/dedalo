@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {freshProject,validate,threadSummary,threadsMarkdown,copyBible,extendBibleArchive,auditProject} from '../core.js';
+const make=()=>{const p=freshProject('Ficción');p.characters=[{id:'a',title:'Ana',role:'',voice:'',motivation:'',relationships:'',notes:'',alive:''}];p.threads=[{id:'t',title:'Final del torneo',kind:'competition',status:'pending',setup:'Participará de la copa',resolution:'',source:'Capítulo 3',characters:['a'],scenes:[]}];return p};
+test('los archivos anteriores sin hilos siguen siendo válidos',()=>{const p=freshProject('Antiguo');delete p.threads;assert.equal(validate({schema:1,projects:[p]}).projects[0].threads,undefined)});
+test('valida, resume y exporta los hilos',()=>{const p=make();validate({schema:1,projects:[p]});assert.equal(threadSummary(p).pending.length,1);assert.match(threadsMarkdown(p),/Final del torneo/);assert.equal(auditProject(p).threads.pending.length,1)});
+test('rechaza estado inválido, personajes inexistentes y duplicados',()=>{for(const change of [t=>t.status='misterio',t=>t.characters=['nadie'],t=>t.characters=['a','a']]){const p=make();change(p.threads[0]);assert.throws(()=>validate({schema:1,projects:[p]}))}});
+test('copia la biblia y remapea personajes sin referenciar escenas inexistentes',()=>{const p=make(),dest=freshProject('Nuevo');const copy=copyBible(p,dest);assert.equal(copy.threads.length,1);assert.equal(copy.threads[0].characters[0],copy.characters[0].id);assert.deepEqual(copy.threads[0].scenes,[])});
+test('la ampliación de biblia no reemplaza un hilo ya editado',()=>{const p=make(),source=structuredClone(p);source.threads[0].resolution='Texto ajeno';const dest=extendBibleArchive({schema:1,projects:[p]},{schema:1,projects:[source]});assert.equal(dest.projects[0].threads[0].resolution,'')});
