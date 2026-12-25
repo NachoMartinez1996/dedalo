@@ -58,3 +58,7 @@ Comprobaciones iniciales: 7 pruebas unitarias correctas; control estático PWA, 
 - [ ] Registrar desde la interfaz los vínculos verificables de los personajes reales del usuario; los datos de navegador no existen en el repositorio y no se sobrescriben.
 - [ ] Edición formal de parentescos adoptivos, por afinidad o familias reconstituidas; parentescos de más de tres generaciones y advertencias de contradicciones.
 - [ ] Pruebas manuales de navegador y móvil para el mapa con 38+ personajes.
+
+## 1.4.0
+- Registro editorial de cabos sueltos, evidencias, personajes y escenas asociadas, con estados pendiente / abierto deliberadamente / resuelto.
+- No se realiza detección semántica automática; la auditoría destaca pendientes registrados y no presume que un hilo abierto sea un error.
