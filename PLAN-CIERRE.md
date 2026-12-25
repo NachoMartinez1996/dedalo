@@ -49,3 +49,12 @@ Comprobaciones iniciales: 7 pruebas unitarias correctas; control estático PWA, 
 - [x] Simulación de conversaciones desde Simular, selector en proyectos mixtos, sin exigir escena inicial.
 - [x] Auditoría de paciencia, respuestas/silencio y desenlaces alcanzables; informe exportado y resultados por conversación.
 - [x] Pruebas de equivalencia con enumeración de rutas cortas, casos sin preguntas, orden aleatorio y proyectos mixtos.
+
+## 1.3.0
+- [x] Tipificación editable y compatible con vínculos libres existentes: progenitor/a, hermano/a, cónyuge, pareja.
+- [x] Deducciones de parentescos (hijos, hermanos por progenitor común, abuelos, nietos, tíos, sobrinos, primos, cuñados, suegros y yernos/nueras), reversibilidad y procedencia visible.
+- [x] Tratamientos gramaticales opcionales sin inferir género por nombres. Herencia de secretos; sin modificar escenas, guiones ni guardar deducciones como afirmaciones del autor.
+- [x] Filtro de inferencias en mapa, listado explicativo, edición de vínculos y exportación Markdown.
+- [ ] Registrar desde la interfaz los vínculos verificables de los personajes reales del usuario; los datos de navegador no existen en el repositorio y no se sobrescriben.
+- [ ] Edición formal de parentescos adoptivos, por afinidad o familias reconstituidas; parentescos de más de tres generaciones y advertencias de contradicciones.
+- [ ] Pruebas manuales de navegador y móvil para el mapa con 38+ personajes.
