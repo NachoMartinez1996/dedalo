@@ -10,6 +10,22 @@ export const threadLabel=t=>threadTypes[t.kind]||threadTypes.other;
 export function threadSummary(p){const threads=p.threads||[];return {total:threads.length,pending:threads.filter(t=>t.status==='pending'),open:threads.filter(t=>t.status==='open'),resolved:threads.filter(t=>t.status==='resolved')};}
 export function threadsMarkdown(p){const report=threadSummary(p);return ['## Cabos sueltos narrativos',`Total: ${report.total} · Pendientes: ${report.pending.length} · Abiertos deliberadamente: ${report.open.length} · Resueltos: ${report.resolved.length}`, ...['pending','open','resolved'].flatMap(status=>[`
 ### ${threadStatuses[status]}`, ...report[status].map(t=>['- **'+t.title+'** ('+threadLabel(t)+')',t.setup&&'  - Planteamiento: '+t.setup,t.resolution&&'  - Desenlace / decisión: '+t.resolution,t.source&&'  - Evidencia: '+t.source,t.characters?.length&&'  - Personajes: '+t.characters.map(id=>p.characters.find(c=>c.id===id)?.title||id).join(', '),t.scenes?.length&&'  - Escenas: '+t.scenes.map(id=>p.scenes.find(s=>s.id===id)?.title||id).join(', ')].filter(Boolean).join('\n'))])].join('\n');}
+// Heuristic text search: produces leads for author review, never canonical claims.
+const THREAD_PATTERNS={
+ health:/\\b(enferm\\w*|dolor\\w*|hospital|m[eé]dic\\w*|sangr\\w*|veterinari\\w*|curar|recuper\\w*)\\b/i,
+ competition:/\\b(copa|torneo|campeonat\\w*|competici[oó]n|partido|finalista|trofeo)\\b/i,
+ promise:/\\b(promet\\w*|promesa\\w*|juramento|compromiso|jurar)\\b/i,
+ travel:/\\b(viaje\\w*|viajar|vacaciones|partir|regresar|regreso|visitar\\w*|destino)\\b/i,
+ conflict:/\\b(pele\\w*|discut\\w*|enemig\\w*|rencor|reconcili\\w*|traici[oó]n|amenaz\\w*)\\b/i,
+ mystery:/\\b(misteri\\w*|secreto\\w*|desaparec\\w*|investig\\w*|averiguar)\\b/i
+};
+export function suggestThreads(p,{limit=40}={}){
+ const sources=p.scenes.flatMap(s=>[{text:[s.body,s.objective,s.trigger].filter(Boolean).join(' '),source:'Escena: '+s.title,scenes:[s.id]}]);
+ for(const c of p.conversations||[]){sources.push({text:[c.intro,c.notes].filter(Boolean).join(' '),source:'Conversación: '+c.title,scenes:[]});for(const q of c.questions){sources.push({text:q.text+' '+q.notes,source:'Pregunta: '+c.title,scenes:[]});for(const a of q.answers)if(a.reply)sources.push({text:a.reply,source:'Réplica '+a.quality+' (ruta potencialmente alternativa): '+c.title,scenes:[]})}}
+ const suggestions=[],seen=new Set();
+ for(const src of sources){const sentences=src.text.split(/[.!?;\\n]+/).map(s=>s.trim()).filter(s=>s.length>=12);for(const line of sentences){for(const [kind,regex] of Object.entries(THREAD_PATTERNS)){if(!regex.test(line))continue;const normalized=line.toLocaleLowerCase('es').replace(/\\s+/g,' ').slice(0,170);const key=kind+'|'+normalized;if(seen.has(key))continue;seen.add(key);if((p.threads||[]).some(t=>t.kind===kind&&(t.setup||'').toLocaleLowerCase('es').includes(normalized.slice(0,75))))continue;suggestions.push({kind,excerpt:line.slice(0,280),source:src.source,scenes:src.scenes});if(suggestions.length>=limit)return suggestions}}}
+ return suggestions;
+}
 export const canonTypes={explicit:'Canon explícito',implicit:'Canon implícito',alternative:'Canon revelado en rutas alternativas',inference:'Inferencia',hypothesis:'Hipótesis',noncanon:'No canónico'};
 export const canonHelp={explicit:'Establecido en la obra.',implicit:'Confirmado por el autor, aunque no se explicite en la obra.',alternative:'Información verdadera revelada en acontecimientos o rutas no canónicos.',inference:'Deducción razonable a partir del material existente.',hypothesis:'Posibilidad todavía no confirmada por el autor.',noncanon:'Información que contradice el universo oficial.'};
 export const canonLabel=e=>canonTypes[e.canon]||'Sin clasificar';
