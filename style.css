@@ -77,3 +77,5 @@
 #sim-conversation-player .actions{flex-wrap:wrap}
 #sim-mode-label{max-width:25rem;margin:.5rem 0}
 #sim-mode{width:100%}
+
+.inferred-relation{margin:.5rem 0;padding:.65rem;border-left:3px dotted #68bba8;background:var(--soft);border-radius:.4rem;overflow-wrap:anywhere}.inferred-relation p{margin:.2rem 0}.check{display:flex;align-items:center;gap:.5rem}.check input{width:auto;min-height:auto}.relation-scroll{max-width:100%;overflow:auto}
