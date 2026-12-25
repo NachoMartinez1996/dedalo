@@ -61,8 +61,8 @@ export function inferKinship(p){
  }
  // Cuñados/as: hermanos/as de un cónyuge o cónyuges de un hermano/a.
  for(const a of rel('spouse'))for(const b of rel('sibling')){
-  if(a.to===b.from){const x=compose(a,b);add(a.from,b.to,'inlawSibling',x.sources,x.secret)}
-  if(a.from===b.from){const x=compose(a,b);add(a.to,b.to,'inlawSibling',x.sources,x.secret)}
+  if(a.to===b.from){const x=compose(a,b);add(a.from,b.to,'inlawSibling',x.sources,x.secret);add(b.to,a.from,'inlawSibling',x.sources,x.secret)}
+  if(a.from===b.from){const x=compose(a,b);add(a.to,b.to,'inlawSibling',x.sources,x.secret);add(b.to,a.to,'inlawSibling',x.sources,x.secret)}
  }
  // Suegros y yernos/nueras: solamente matrimonios explícitos.
  for(const a of rel('spouse'))for(const b of parents)if(a.to===b.to){
