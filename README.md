@@ -39,3 +39,15 @@ La pestaña Cabos sueltos permite anotar acontecimientos planteados, tipos, esta
 
 ### Búsqueda de pistas
 El botón «Buscar posibles cabos en el guion» examina texto de escenas y conversaciones mediante expresiones regulares para localizar menciones a enfermedades, torneos, promesas, viajes, conflictos y misterios. Los hallazgos son sugerencias revisables, no inferencias semánticas ni canon: pueden proceder de respuestas alternativas, quedar resueltos en otra escena o ser falsos positivos. El autor decide si registra cada pista.
+
+
+## Recuperación de borradores y archivos (1.4.1)
+
+- Las escenas y conversaciones sin aplicar se guardan junto con el archivo local, sin exigir que los campos estén completos. Se incorporan los borradores anteriores al formato actual sin borrar las claves originales.
+- El guardado del registro y la eliminación de su borrador se realizan en una misma escritura confirmada. Si el navegador rechaza la escritura, conservá el cuadro abierto o usá **Exportar archivo con borrador** para guardar el texto que todavía está en memoria.
+- **Copias de seguridad → Exportar archivo completo** incluye ambos tipos de borrador y fecha de la copia. Se calcula SHA-256 del contenido; la importación comprueba su integridad antes de modificar los proyectos. Los JSON anteriores siguen siendo compatibles.
+- Si se importan dos versiones distintas de un proyecto o borrador, se conservan de forma independiente. Reemplazar conserva los proyectos que tienen borradores pendientes. Si una escena o conversación guardada cambió después de crear su borrador, recuperarla crea una copia del registro en vez de sobreescribirlo.
+- Si el archivo local no puede abrirse, se bloquean las escrituras normales y aparece **Descargar archivo de rescate**. Cuando hay registros legibles, se conservan para exportar. Importar una copia válida conserva primero el texto original dañado. Un archivo de rescate preserva los fragmentos dañados para revisión; no garantiza la reconstrucción automática de contenido perdido.
+- Desde Copias de seguridad se puede solicitar almacenamiento persistente. El navegador puede negarlo; aun cuando lo conceda, las copias fuera del navegador siguen siendo necesarias.
+
+Las pruebas incluyen rechazo de escritura por cuota, corrupción, reimportación, cambios de otra pestaña y recuperación de borradores incompletos. No requieren cuentas ni servicios remotos.
