@@ -62,3 +62,11 @@ Comprobaciones iniciales: 7 pruebas unitarias correctas; control estático PWA, 
 ## 1.4.0
 - Registro editorial de cabos sueltos, evidencias, personajes y escenas asociadas, con estados pendiente / abierto deliberadamente / resuelto.
 - No se realiza detección semántica automática; la auditoría destaca pendientes registrados y no presume que un hilo abierto sea un error.
+
+
+## 1.4.1
+
+- Reparación del detector de pistas: los escapes de las expresiones regulares estaban duplicados. Detecta salud, competencia y otros patrones, incluidas palabras acentuadas y saltos de línea.
+- Migración de borradores antiguos, transacción local de archivo/borrador, bloqueo de sobreescritura si la clave cambió en otra pestaña, recuperación con versiones independientes y rescate ante errores.
+- Copias JSON fechadas con borradores y SHA-256, compatibilidad con copias previas; protección de almacenamiento solicitada por la persona.
+- Pruebas de regresión sobre almacenamiento ficticio y guion de prueba de Chromium con la interfaz real. No se modificaron ni se verificaron datos personales de usuarios.
