@@ -19,7 +19,7 @@ try:
         context=browser.new_context(viewport={'width':390,'height':844},accept_downloads=True)
         page=context.new_page()
         errors=[]
-        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('pageerror',lambda e:errors.append(e.stack or str(e)))
         page.goto(url)
         expect(page.locator('#project-title')).to_have_text('El archivo de la niebla')
         page.locator('#new-scene').click()
@@ -45,6 +45,7 @@ try:
         expect(page.locator('#draft-state')).to_contain_text('No se confirmó')
         page.locator('#scene-form button[type=submit]').click()
         expect(page.locator('#scene-dialog')).to_be_visible()
+        expect(page.locator('#scene-form [data-error]')).to_contain_text('Cuota ficticia')
         raw=json.loads(page.evaluate("localStorage.getItem('dedalo:archive:v1')"))
         assert any(d['type']=='scene' and d['value']['body']=='Primer borrador de escena' for d in raw['drafts'])
         with page.expect_download() as info:
